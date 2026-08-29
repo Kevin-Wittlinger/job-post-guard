@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8" />
+<title>Job Post Guard - Test Console</title>
+<style>
+  :root {
+    --bg: #0b1220;
+    --panel: #121b2e;
+    --border: #223049;
+    --text: #e7ecf5;
+    --muted: #8592aa;
+    --high: #ff4d4d;
+    --medium: #ffb454;
+    --low: #37d67a;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+    padding: 24px;
+  }
+  .wrap { max-width: 900px; margin: 0 auto; }
+  h1 { font-size: 18px; margin-bottom: 2px; }
+  .sub { color: var(--muted); font-size: 13px; margin-bottom: 20px; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  @media (max-width: 760px) { .grid { grid-template-columns: 1fr; } }
+  label { display: block; font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; margin: 14px 0 6px; }
+  input[type="text"], textarea {
+    width: 100%; background: var(--panel); border: 1px solid var(--border); color: var(--text);
+    padding: 8px 10px; border-radius: 6px; font-size: 13px; font-family: inherit;
+  }
+  textarea { resize: vertical; font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 12px; }
+  .hint { color: var(--muted); font-size: 11px; margin-top: 4px; }
+  .presets { display: flex; gap: 8px; margin-top: 16px; flex-wrap: wrap; }
+  button {
+    background: var(--panel); border: 1px solid var(--border); color: var(--text);
+    padding: 7px 12px; border-radius: 6px; font-size: 12px; cursor: pointer;
+  }
+  button:hover { border-color: var(--muted); }
+  #run-btn { background: var(--low); color: #06301a; border: none; font-weight: 700; padding: 10px 18px; font-size: 13px; margin-top: 18px; }
+  .panel { background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 18px; position: sticky; top: 24px; height: fit-content; }
+  .meter { display: flex; align-items: center; gap: 16px; }
+  .score { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 32px; font-weight: 700; }
+  .verdict { font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; margin-top: 2px; }
+  .verdict-high { color: var(--high); }
+  .verdict-medium { color: var(--medium); }
+  .verdict-low { color: var(--low); }
+  ul.findings { list-style: none; padding: 0; margin: 16px 0 0; border-top: 1px solid var(--border); }
+  ul.findings li { font-size: 12px; line-height: 1.5; padding: 8px 0; border-bottom: 1px dashed var(--border); }
+  ul.findings li:last-child { border-bottom: none; }
+  .empty-findings { color: var(--muted); font-size: 12px; margin-top: 14px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Job Post Guard - Test Console</h1>
+  <div class="sub">Runs detector.js directly against typed-in input. No extension install, no live page needed - use this to tune companies.js / detector.js.</div>
+
+  <div class="grid">
+    <div>
+      <label>Company name (as it appears on the posting)</label>
+      <input type="text" id="companyName" placeholder="e.g. Amazon" />
+
+      <label>Apply URL</label>
+      <input type="text" id="applyUrl" placeholder="e.g. https://amaz0n-jobs.xyz/apply" />
+
+      <label>Job description text</label>
+      <textarea id="descriptionText" rows="8" placeholder="Paste or type the job description here..."></textarea>
+
+      <label>Links in the description</label>
+      <textarea id="linksInput" rows="4" placeholder="One per line, format: url | visible text&#10;e.g. http://bit.ly/xyz | Click here to apply"></textarea>
+      <div class="hint">Format: <code>url | visible link text</code> (one per line). Visible text is optional.</div>
+
+      <div class="presets">
+        <button id="preset-scam">Load scam example</button>
+        <button id="preset-clean">Load clean example</button>
+        <button id="preset-clear">Clear all</button>
+      </div>
+
+      <button id="run-btn">Run analysis</button>
+    </div>
+
+    <div class="panel">
+      <div id="result">
+        <div class="empty-findings">Fill in the form and click "Run analysis."</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="companies.js"></script>
+<script src="detector.js"></script>
+<script>
+  function parseLinks(raw) {
+    return raw
+      .split("\n")
+      .map((line) => line.trim())
+      .filter(Boolean)
+      .map((line) => {
+        const [href, text] = line.split("|").map((s) => (s || "").trim());
+        return { href, text: text || "" };
+      })
+      .filter((l) => l.href);
+  }
+
+  function levelColor(level) {
+    if (level === "high") return "#ff4d4d";
+    if (level === "medium") return "#ffb454";
+    return "#37d67a";
+  }
+
+  function escapeHtml(str) {
+    const div = document.createElement("div");
+    div.textContent = str;
+    return div.innerHTML;
+  }
+
+  function renderResult(result) {
+    const verdictText =
+      result.level === "high" ? "High risk" : result.level === "medium" ? "Some red flags" : "No red flags detected";
+
+    const findingsHtml = result.findings.length
+      ? `<ul class="findings">${result.findings.map((f) => `<li>${escapeHtml(f)}</li>`).join("")}</ul>`
+      : `<div class="empty-findings">No findings triggered.</div>`;
+
+    document.getElementById("result").innerHTML = `
+      <div class="meter">
+        <div class="score" style="color:${levelColor(result.level)}">${result.score}</div>
+        <div>
+          <div class="verdict verdict-${result.level}">${verdictText}</div>
+          <div class="hint">out of 100</div>
+        </div>
+      </div>
+      ${findingsHtml}
+    `;
+  }
+
+  document.getElementById("run-btn").addEventListener("click", () => {
+    const posting = {
+      companyName: document.getElementById("companyName").value.trim(),
+      descriptionText: document.getElementById("descriptionText").value,
+      applyUrl: document.getElementById("applyUrl").value.trim(),
+      links: parseLinks(document.getElementById("linksInput").value)
+    };
+    const result = analyzePosting(posting);
+    renderResult(result);
+  });
+
+  document.getElementById("preset-scam").addEventListener("click", () => {
+    document.getElementById("companyName").value = "Amazon";
+    document.getElementById("applyUrl").value = "http://amaz0n-jobs.xyz/apply";
+    document.getElementById("descriptionText").value =
+      "We are hiring urgently for a remote data entry position. Contact our recruiter at hr.amazon.jobs@gmail.com for immediate start, no interview required. Please send your social security number and bank account and routing number to begin onboarding. You will need to purchase your own equipment; a processing fee applies.";
+    document.getElementById("linksInput").value =
+      "http://amaz0n-jobs.xyz/apply | Apply on amazon.com\nhttp://bit.ly/amz-onboard | Onboarding portal";
+  });
+
+  document.getElementById("preset-clean").addEventListener("click", () => {
+    document.getElementById("companyName").value = "Rockefeller Capital Management";
+    document.getElementById("applyUrl").value = "https://rockco.com/careers/123";
+    document.getElementById("descriptionText").value =
+      "We are seeking a Summer Analyst for our Information Security team. This is a paid internship based in New York. Apply through our official careers portal.";
+    document.getElementById("linksInput").value = "https://rockco.com/careers/123 | View on rockco.com";
+  });
+
+  document.getElementById("preset-clear").addEventListener("click", () => {
+    document.getElementById("companyName").value = "";
+    document.getElementById("applyUrl").value = "";
+    document.getElementById("descriptionText").value = "";
+    document.getElementById("linksInput").value = "";
+    document.getElementById("result").innerHTML = '<div class="empty-findings">Fill in the form and click "Run analysis."</div>';
+  });
+</script>
+</body>
+</html>

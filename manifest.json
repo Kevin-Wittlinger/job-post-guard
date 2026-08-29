@@ -1,0 +1,48 @@
+{
+  "manifest_version": 3,
+  "name": "Job Post Guard",
+  "version": "1.0.0",
+  "description": "Flags LinkedIn and Indeed job postings that show signs of company impersonation or contain malicious links.",
+  "permissions": ["storage", "notifications"],
+  "host_permissions": [
+    "*://*.linkedin.com/jobs/*",
+    "*://*.indeed.com/jobs*",
+    "*://*.indeed.com/viewjob*",
+    "*://*.indeed.com/q-*-jobs.html*"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "content_scripts": [
+    {
+      "matches": ["*://*.linkedin.com/jobs/*"],
+      "js": ["companies.js", "detector.js", "floating-widget.js", "content-linkedin.js"],
+      "css": ["content.css"],
+      "run_at": "document_idle"
+    },
+    {
+      "matches": [
+        "*://*.indeed.com/jobs*",
+        "*://*.indeed.com/viewjob*",
+        "*://*.indeed.com/q-*-jobs.html*"
+      ],
+      "js": ["companies.js", "detector.js", "floating-widget.js", "content-indeed.js"],
+      "css": ["content.css"],
+      "run_at": "document_idle"
+    }
+  ],
+  "action": {
+    "default_popup": "popup.html",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "48": "icons/icon48.png",
+      "128": "icons/icon128.png"
+    }
+  },
+  "options_page": "options.html",
+  "icons": {
+    "16": "icons/icon16.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  }
+}

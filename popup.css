@@ -1,0 +1,140 @@
+:root {
+  --bg: #0b1220;
+  --panel: #121b2e;
+  --border: #223049;
+  --text: #e7ecf5;
+  --muted: #8592aa;
+  --high: #ff4d4d;
+  --medium: #ffb454;
+  --low: #37d67a;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  width: 340px;
+  background: var(--bg);
+  color: var(--text);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+}
+
+.jpg-app {
+  display: flex;
+  flex-direction: column;
+}
+
+.jpg-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 16px 10px;
+  border-bottom: 1px solid var(--border);
+}
+
+.jpg-title {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.1;
+}
+
+.jpg-title-mark {
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+}
+
+.jpg-title-sub {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  color: var(--muted);
+}
+
+.jpg-settings-link {
+  color: var(--muted);
+  text-decoration: none;
+  font-size: 16px;
+  padding: 4px;
+}
+
+.jpg-settings-link:hover { color: var(--text); }
+
+.jpg-content {
+  padding: 16px;
+  min-height: 140px;
+}
+
+.jpg-empty {
+  color: var(--muted);
+  font-size: 13px;
+  text-align: center;
+  padding: 24px 8px;
+}
+
+.jpg-meter {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 14px;
+}
+
+.jpg-dial {
+  flex-shrink: 0;
+}
+
+.jpg-dial-score {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.jpg-dial-label {
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  color: var(--muted);
+  text-transform: uppercase;
+}
+
+.jpg-company {
+  font-size: 13px;
+  font-weight: 700;
+  margin-bottom: 2px;
+}
+
+.jpg-verdict {
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.jpg-verdict-high { color: var(--high); }
+.jpg-verdict-medium { color: var(--medium); }
+.jpg-verdict-low { color: var(--low); }
+
+.jpg-findings {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border-top: 1px solid var(--border);
+  padding-top: 10px;
+}
+
+.jpg-findings li {
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--text);
+  padding: 6px 0;
+  border-bottom: 1px dashed var(--border);
+}
+
+.jpg-findings li:last-child { border-bottom: none; }
+
+.jpg-footer {
+  padding: 10px 16px;
+  font-size: 10px;
+  color: var(--muted);
+  border-top: 1px solid var(--border);
+  text-align: center;
+}
